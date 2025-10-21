@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
-from .model_utils import load_model_utils, preprocess_new_data
+from fastapi.middleware.cors import CORSMiddleware
+from model_utils import load_model_utils, preprocess_new_data
 import pandas as pd
 from fastapi.responses import JSONResponse
 from typing import Dict, Any
@@ -11,6 +12,15 @@ model, scaler, model_feature_columns = load_model_utils()
 
 app = FastAPI(title="Waterborne Disease Outbreak Prediction")
 logger = logging.getLogger("uvicorn.error")
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 async def root():

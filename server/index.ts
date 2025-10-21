@@ -122,7 +122,7 @@ app.use((req, res, next) => {
     }
   });
 
-  const port = parseInt(process.env.PORT || "7000", 10);
+  const port = parseInt(process.env.PORT || "5000", 10);
   server.listen(
     {
       port,
