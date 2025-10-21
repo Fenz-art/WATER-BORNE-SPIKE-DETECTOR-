@@ -28,17 +28,17 @@ export default function Home() {
             </span>
           </motion.div>
           <div className="flex items-center gap-6">
-            <Link href="/">
-              <a className="text-gray-300 hover:text-blue-400 transition-colors">Home</a>
+            <Link href="/" className="text-gray-300 hover:text-blue-400 transition-colors">
+              Home
             </Link>
-            <Link href="/dashboard">
-              <a className="text-gray-300 hover:text-blue-400 transition-colors">Dashboard</a>
+            <Link href="/dashboard" className="text-gray-300 hover:text-blue-400 transition-colors">
+              Dashboard
             </Link>
-            <Link href="/about">
-              <a className="text-gray-300 hover:text-blue-400 transition-colors">About Us</a>
+            <Link href="/about" className="text-gray-300 hover:text-blue-400 transition-colors">
+              About Us
             </Link>
-            <Link href="/contact">
-              <a className="text-gray-300 hover:text-blue-400 transition-colors">Contact</a>
+            <Link href="/contact" className="text-gray-300 hover:text-blue-400 transition-colors">
+              Contact
             </Link>
             <Link href="/hospital-portal">
               <Button className="bg-blue-600 hover:bg-blue-700">

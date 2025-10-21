@@ -7,7 +7,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { registerRoutes } from "./routes";
 import { connectDatabase } from "./database";
-import { log } from "./vite";
+import { log, setupVite, serveStatic } from "./vite";
 
 const app = express();
 
@@ -56,10 +56,9 @@ app.use(
   })
 );
 
-// Serve static files from public directory
+// Setup directory paths
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-app.use(express.static(path.join(__dirname, "../public")));
 
 // Logging middleware
 app.use((req, res, next) => {
@@ -107,19 +106,19 @@ app.use((req, res, next) => {
 
   const server = await registerRoutes(app);
 
+  // Setup Vite or serve static files depending on environment
+  if (process.env.NODE_ENV === "production") {
+    serveStatic(app);
+  } else {
+    await setupVite(app, server);
+  }
+
   // Error handling middleware
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
     log(`Error: ${message}`);
     res.status(status).json({ message });
-  });
-
-  // Serve HTML files for all non-API routes
-  app.get("*", (req, res) => {
-    if (!req.path.startsWith("/api")) {
-      res.sendFile(path.join(__dirname, "../public/index.html"));
-    }
   });
 
   const port = parseInt(process.env.PORT || "5000", 10);
