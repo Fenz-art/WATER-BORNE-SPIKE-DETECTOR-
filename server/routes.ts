@@ -1,6 +1,7 @@
-import type { Express } from "express";
+import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
+type MulterFile = Express.Multer.File;
 import XLSX from "xlsx";
 import Papa from "papaparse";
 import fs from "fs";
@@ -12,7 +13,7 @@ import { createAlertIfSpike } from "./utils/spikeDetector";
 const upload = multer({
   dest: "uploads/",
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
-  fileFilter: (_req, file, cb) => {
+  fileFilter: (_req: Request, file: MulterFile, cb: multer.FileFilterCallback) => {
     const allowedTypes = [
       "text/csv",
       "application/vnd.ms-excel",
@@ -154,7 +155,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     requireAuth,
     requireRole("hospital"),
     upload.single("file"),
-    async (req, res) => {
+    async (req: Request & { file?: MulterFile; session?: any }, res) => {
       try {
         if (!req.file) {
           return res.status(400).json({ message: "No file uploaded" });
@@ -187,8 +188,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Clean up uploaded file
         fs.unlinkSync(req.file.path);
 
-        // Count cases
-        const casesCount = parsedData.length;
+        // Count cases for the selected diseaseType only
+        const casesCount = parsedData.reduce((sum, row) => {
+          // Normalize disease type for comparison
+          const disease = String(row.Disease ?? row.diseaseType ?? row.disease ?? "").trim().toLowerCase();
+          const selectedDisease = String(diseaseType).trim().toLowerCase();
+          if (disease === selectedDisease) {
+            const value = Number(row.Cases ?? row.cases ?? row.casesCount ?? 0);
+            return sum + (isNaN(value) ? 0 : value);
+          }
+          return sum;
+        }, 0);
 
         // Create medical record
         const record = await storage.createRecord({

@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
@@ -14,6 +14,7 @@ export default function Upload() {
   const [uploading, setUploading] = useState(false);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState({
     location: "",
@@ -56,6 +57,10 @@ export default function Upload() {
     if (e.target.files && e.target.files[0]) {
       setFile(e.target.files[0]);
     }
+  };
+
+  const handleBrowseClick = () => {
+    fileInputRef.current?.click();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -175,18 +180,17 @@ export default function Upload() {
                       </p>
                       <p className="text-gray-400">or</p>
                     </div>
-                    <label htmlFor="file-upload">
-                      <Button type="button" className="bg-blue-600 hover:bg-blue-700">
-                        Browse Files
-                      </Button>
-                      <input
-                        id="file-upload"
-                        type="file"
-                        accept=".csv,.xlsx,.xls"
-                        onChange={handleFileChange}
-                        className="hidden"
-                      />
-                    </label>
+                    <Button type="button" className="bg-blue-600 hover:bg-blue-700" onClick={handleBrowseClick}>
+                      Browse Files
+                    </Button>
+                    <input
+                      id="file-upload"
+                      type="file"
+                      accept=".csv,.xlsx,.xls"
+                      onChange={handleFileChange}
+                      ref={fileInputRef}
+                      className="hidden"
+                    />
                     <p className="text-sm text-gray-500">
                       Supported formats: CSV, Excel (.xlsx, .xls)
                     </p>
